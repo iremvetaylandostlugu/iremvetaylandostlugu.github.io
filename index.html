@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>İrem'e Özel 💿</title>
+<link href="https://fonts.googleapis.com/css2?family=Righteous&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --c1:#FF3CAC;--c2:#784BA0;--c3:#2B86C5;--c4:#FFEC3E;--c5:#00F5D4;
+  --dark:#0D0D1A;--dark2:#16162A;--dark3:#1E1E36;
+  --text:#FFFFFF;--text2:rgba(255,255,255,0.6);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{min-height:100%;background:var(--dark);}
+body{font-family:'Quicksand',sans-serif;color:var(--text);overflow-x:hidden;cursor:none;}
+
+#cursor{width:18px;height:18px;border:2px solid var(--c1);border-radius:50%;position:fixed;pointer-events:none;z-index:9999;mix-blend-mode:screen;transition:transform 0.08s;}
+#cursor-dot{width:5px;height:5px;background:var(--c4);border-radius:50%;position:fixed;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);}
+
+.grid-bg{position:fixed;inset:0;background-image:linear-gradient(rgba(255,60,172,0.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,60,172,0.05) 1px,transparent 1px);background-size:40px 40px;z-index:0;animation:gridMove 20s linear infinite;}
+@keyframes gridMove{from{background-position:0 0;}to{background-position:40px 40px;}}
+
+.orb{position:fixed;border-radius:50%;filter:blur(80px);pointer-events:none;z-index:0;}
+.orb1{width:400px;height:400px;background:rgba(255,60,172,0.16);top:-100px;right:-80px;animation:d1 8s ease-in-out infinite alternate;}
+.orb2{width:350px;height:350px;background:rgba(43,134,197,0.13);bottom:-80px;left:-60px;animation:d2 10s ease-in-out infinite alternate;}
+.orb3{width:250px;height:250px;background:rgba(120,75,160,0.18);top:40%;left:50%;animation:d3 7s ease-in-out infinite alternate;}
+@keyframes d1{from{transform:translate(0,0);}to{transform:translate(-40px,30px);}}
+@keyframes d2{from{transform:translate(0,0);}to{transform:translate(30px,-40px);}}
+@keyframes d3{from{transform:translate(-50%,-50%);}to{transform:translate(-45%,-55%);}}
+
+.topbar{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:13px 22px;background:rgba(13,13,26,0.8);backdrop-filter:blur(16px);border-bottom:1px solid rgba(255,60,172,0.2);}
+.topbar-logo{font-family:'Righteous',cursive;font-size:14px;background:linear-gradient(90deg,var(--c1),var(--c4));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.pips{display:flex;gap:5px;}
+.pip{width:22px;height:4px;border-radius:2px;background:rgba(255,255,255,0.1);transition:all 0.4s;}
+.pip.done{background:var(--c1);}
+.pip.active{background:var(--c4);width:34px;}
+
+#app{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:5rem 1.25rem 2rem;}
+
+.screen{display:none;width:100%;max-width:520px;}
+.screen.active{display:flex;flex-direction:column;align-items:center;gap:1.25rem;animation:popIn 0.45s cubic-bezier(0.34,1.56,0.64,1) both;}
+@keyframes popIn{from{opacity:0;transform:scale(0.88) translateY(20px);}to{opacity:1;transform:scale(1) translateY(0);}}
+
+.card{background:var(--dark2);border:1px solid rgba(255,60,172,0.22);border-radius:28px;padding:1.75rem;width:100%;position:relative;overflow:hidden;}
+.card::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at top left,rgba(255,60,172,0.07),transparent 60%);pointer-events:none;}
+
+.ctag{position:absolute;top:14px;right:14px;font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--c1);background:rgba(255,60,172,0.1);border:1px solid rgba(255,60,172,0.28);border-radius:999px;padding:3px 10px;}
+.qlabel{font-size:10px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:var(--text2);margin-bottom:0.4rem;}
+h1{font-family:'Righteous',cursive;font-size:22px;line-height:1.3;margin-bottom:0.6rem;}
+.sub{font-size:13px;color:var(--text2);line-height:1.6;}
+.big-emoji{font-size:48px;display:block;margin-bottom:0.4rem;animation:floatY 3s ease-in-out infinite;}
+@keyframes floatY{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
+
+/* MCQ */
+.mcq{display:grid;gap:9px;width:100%;margin-top:1rem;}
+.mcq-btn{background:var(--dark3);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:13px 16px;color:var(--text);font-family:'Quicksand',sans-serif;font-size:14px;font-weight:700;cursor:none;text-align:left;transition:border-color 0.2s,background 0.2s,transform 0.12s;display:flex;align-items:center;gap:12px;}
+.mcq-btn:hover:not(:disabled){border-color:var(--c1);transform:translateX(4px);}
+.mcq-btn .letter{width:26px;height:26px;border-radius:8px;background:rgba(255,255,255,0.07);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;transition:background 0.2s;}
+.mcq-btn:hover .letter{background:rgba(255,60,172,0.2);}
+.mcq-btn.correct{border-color:var(--c5);background:rgba(0,245,212,0.07);animation:pGreen 0.5s ease;}
+.mcq-btn.correct .letter{background:rgba(0,245,212,0.25);color:var(--c5);}
+.mcq-btn.wrong{border-color:#FF4545;background:rgba(255,69,69,0.07);animation:shake 0.4s ease;}
+.mcq-btn.wrong .letter{background:rgba(255,69,69,0.25);color:#FF7070;}
+.mcq-btn:disabled{pointer-events:none;opacity:0.45;}
+.mcq-btn.correct:disabled,.mcq-btn.wrong:disabled{opacity:1;}
+@keyframes pGreen{0%{transform:scale(1);}50%{transform:scale(1.03);}100%{transform:scale(1);}}
+@keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-6px);}75%{transform:translateX(6px);}}
+
+/* feedback badge */
+.feedback{font-size:13px;font-weight:700;min-height:20px;margin-top:0.6rem;text-align:center;}
+.fb-ok{color:var(--c5);}
+.fb-err{color:#FF6060;}
+
+/* Yes/No */
+.yn-wrap{position:relative;width:100%;min-height:110px;margin-top:1rem;}
+.btn-yes{background:linear-gradient(135deg,var(--c1),var(--c2));border:none;border-radius:14px;padding:13px 28px;color:#fff;font-family:'Quicksand',sans-serif;font-size:15px;font-weight:700;cursor:none;box-shadow:0 4px 20px rgba(255,60,172,0.35);transition:transform 0.15s,box-shadow 0.15s;}
+.btn-yes:hover{transform:scale(1.05);}
+.btn-no{background:transparent;border:1px solid rgba(255,255,255,0.15);border-radius:14px;padding:12px 20px;color:var(--text2);font-family:'Quicksand',sans-serif;font-size:13px;font-weight:700;cursor:none;position:absolute;top:0;right:0;transition:color 0.2s;white-space:nowrap;}
+
+/* Input */
+.inp{width:100%;background:var(--dark3);border:1px solid rgba(255,60,172,0.28);border-radius:14px;padding:13px 18px;color:var(--text);font-family:'Quicksand',sans-serif;font-size:15px;font-weight:600;outline:none;transition:border-color 0.2s,box-shadow 0.2s;margin-top:1rem;}
+.inp:focus{border-color:var(--c1);box-shadow:0 0 0 3px rgba(255,60,172,0.13);}
+.inp::placeholder{color:rgba(255,255,255,0.22);}
+.inp-hint{font-size:12px;font-weight:700;min-height:18px;margin-top:7px;text-align:center;}
+.hint-ok{color:var(--c5);}
+.hint-err{color:#FF6060;}
+.hint-clue{color:var(--c4);}
+
+/* Action btns */
+.action-btn{background:linear-gradient(135deg,var(--c1),var(--c2));border:none;border-radius:14px;padding:14px 32px;color:#fff;font-family:'Quicksand',sans-serif;font-size:15px;font-weight:700;cursor:none;box-shadow:0 4px 20px rgba(255,60,172,0.32);transition:transform 0.15s,box-shadow 0.15s;width:100%;}
+.action-btn:hover{transform:scale(1.03);}
+.ghost-btn{background:transparent;border:1px solid rgba(255,255,255,0.14);border-radius:14px;padding:12px 28px;color:var(--text2);font-family:'Quicksand',sans-serif;font-size:14px;font-weight:700;cursor:none;width:100%;transition:border-color 0.2s,color 0.2s;}
+.ghost-btn:hover{border-color:rgba(255,255,255,0.3);color:var(--text);}
+
+/* Canvas / Drawing */
+.canvas-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;}
+.color-btn{width:28px;height:28px;border-radius:50%;border:2px solid transparent;cursor:none;transition:transform 0.15s,border-color 0.2s;flex-shrink:0;}
+.color-btn:hover{transform:scale(1.2);}
+.color-btn.active{border-color:#fff;transform:scale(1.25);}
+.size-slider{flex:1;min-width:80px;accent-color:var(--c1);cursor:none;}
+.canvas-wrap{position:relative;width:100%;border-radius:16px;overflow:hidden;border:1px solid rgba(255,60,172,0.25);}
+#draw-canvas{display:block;width:100%;background:#0A0A16;cursor:crosshair;touch-action:none;}
+.canvas-actions{display:flex;gap:8px;margin-top:8px;}
+.canvas-actions button{flex:1;background:var(--dark3);border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:9px;color:var(--text2);font-family:'Quicksand',sans-serif;font-size:13px;font-weight:700;cursor:none;transition:border-color 0.2s,color 0.2s;}
+.canvas-actions button:hover{border-color:var(--c1);color:var(--text);}
+.canvas-tip{font-size:11px;color:rgba(255,255,255,0.25);text-align:center;margin-top:6px;}
+
+/* AI Roast */
+.roast-terminal{background:#080810;border:1px solid rgba(0,245,212,0.2);border-radius:16px;padding:1.25rem;font-family:monospace;font-size:13px;line-height:1.8;color:var(--c5);min-height:120px;position:relative;overflow:hidden;}
+.roast-terminal::before{content:'● ● ●';position:absolute;top:10px;left:14px;font-size:10px;color:rgba(255,255,255,0.2);letter-spacing:6px;}
+.roast-terminal .roast-content{margin-top:1.5rem;}
+.roast-terminal .cursor-blink{display:inline-block;width:8px;height:14px;background:var(--c5);margin-left:2px;animation:blink 1s step-end infinite;vertical-align:middle;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0;}}
+.roast-btn-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;margin-top:0.75rem;}
+.roast-choice{background:var(--dark3);border:1px solid rgba(255,60,172,0.2);border-radius:12px;padding:11px 12px;color:var(--text);font-family:'Quicksand',sans-serif;font-size:13px;font-weight:700;cursor:none;text-align:left;transition:border-color 0.2s,background 0.2s;line-height:1.4;}
+.roast-choice:hover{border-color:var(--c1);background:rgba(255,60,172,0.06);}
+.roast-choice:disabled{opacity:0.4;pointer-events:none;}
+.rage-bar-wrap{width:100%;background:rgba(255,255,255,0.06);border-radius:999px;height:10px;overflow:hidden;margin-top:8px;}
+.rage-bar{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--c4),var(--c1));width:0%;transition:width 0.6s cubic-bezier(0.34,1.56,0.64,1);}
+.rage-label{display:flex;justify-content:space-between;font-size:10px;color:rgba(255,255,255,0.3);font-weight:700;margin-top:4px;}
+
+/* Secret */
+.secret-box{background:var(--dark3);border:1px dashed rgba(255,60,172,0.3);border-radius:18px;padding:1.25rem;width:100%;text-align:center;}
+.secret-tag{font-size:10px;letter-spacing:0.15em;text-transform:uppercase;font-weight:700;color:var(--c1);margin-bottom:8px;}
+.secret-text{font-size:14px;color:var(--text2);line-height:1.7;}
+
+/* Score ring */
+.score-ring{width:110px;height:110px;border-radius:50%;background:conic-gradient(var(--c1) 0%,var(--c4) var(--pct,0%),rgba(255,255,255,0.07) var(--pct,0%));display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;}
+.score-inner{width:82px;height:82px;border-radius:50%;background:var(--dark2);display:flex;align-items:center;justify-content:center;flex-direction:column;}
+.score-num{font-family:'Righteous',cursive;font-size:28px;background:linear-gradient(135deg,var(--c1),var(--c4));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.score-den{font-size:11px;color:var(--text2);font-weight:700;}
+.result-title{font-family:'Righteous',cursive;font-size:22px;text-align:center;background:linear-gradient(90deg,var(--c1),var(--c4),var(--c5));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;background-size:200%;animation:shimmer 2s linear infinite;}
+@keyframes shimmer{from{background-position:0%}to{background-position:200%}}
+
+.recap{width:100%;display:flex;flex-direction:column;gap:7px;}
+.recap-row{display:flex;align-items:center;gap:10px;background:var(--dark3);border-radius:12px;padding:9px 13px;font-size:13px;font-weight:600;border:1px solid transparent;}
+.recap-row.ok{border-color:rgba(0,245,212,0.2);}
+.recap-row.fail{border-color:rgba(255,80,80,0.2);}
+.recap-q{color:var(--text2);font-size:11px;}
+
+/* Particles */
+.particles-wrap{position:fixed;inset:0;pointer-events:none;z-index:200;overflow:hidden;}
+.particle{position:absolute;border-radius:50%;animation:pFly linear forwards;}
+@keyframes pFly{from{transform:translateY(0) rotate(0deg) scale(1);opacity:1;}to{transform:translateY(-100vh) rotate(540deg) scale(0.2);opacity:0;}}
+
+.no-bubble{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%);background:rgba(255,60,172,0.13);border:1px solid rgba(255,60,172,0.3);border-radius:999px;padding:7px 18px;font-size:13px;font-weight:700;color:var(--c1);opacity:0;transition:opacity 0.3s;z-index:5;white-space:nowrap;pointer-events:none;}
+
+@media(max-width:480px){h1{font-size:19px;}.card{padding:1.4rem 1.1rem;}.roast-btn-grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div id="cursor"></div>
+<div id="cursor-dot"></div>
+<div class="grid-bg"></div>
+<div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div>
+<div class="particles-wrap" id="ptcl"></div>
+
+<div class="topbar">
+  <div class="topbar-logo">💿 İREM'E ÖZEL</div>
+  <div class="pips" id="pips"></div>
+</div>
+
+<div id="app">
+
+<!-- S0: Giriş -->
+<div class="screen active" id="s0">
+  <div class="card" style="text-align:center;">
+    <span class="big-emoji">👋</span>
+    <h1>Merhaba İrem!</h1>
+    <p class="sub" style="margin:.7rem 0 1.4rem;">Seni, Taylan'ı ve ikinizin dostluğunu test edecek sorular seni bekliyor. Hazır mısın?</p>
+    <button class="action-btn" onclick="go('s1')">Başlayalım 🚀</button>
+  </div>
+</div>
+
+<!-- S1: Evet / Hayır kaçan -->
+<div class="screen" id="s1">
+  <div class="card">
+    <span class="ctag">Soru 1 / 8</span>
+    <p class="qlabel">Temel soru</p>
+    <span class="big-emoji">🤔</span>
+    <h1>En yakın arkadaşın Taylan mı?</h1>
+    <p class="sub">Bir düğme kaçmaya hazır...</p>
+    <div class="yn-wrap" id="yn-wrap">
+      <button class="btn-yes" onclick="s1yes()">Evet, tabii ki! 💜</button>
+      <button class="btn-no" id="no-btn">Hayır</button>
+    </div>
+    <p style="font-size:11px;color:rgba(255,255,255,0.18);margin-top:.6rem;text-align:center;">* hayır butonuna dokunmayı dene 😏</p>
+  </div>
+</div>
+
+<!-- S2: MCQ — Taylan'ın en sevdiği arkadaşı -->
+<div class="screen" id="s2">
+  <div class="card">
+    <span class="ctag">Soru 2 / 8</span>
+    <p class="qlabel">Çok şıklı soru</p>
+    <span class="big-emoji">🏆</span>
+    <h1>Taylan'ın en sevdiği arkadaşı kimdir?</h1>
+    <div class="mcq" id="mcq2">
+      <button class="mcq-btn" onclick="mcqAnswer(this,'s3',true)"><span class="letter">A</span>İrem 💜</button>
+      <button class="mcq-btn" onclick="mcqAnswer(this,'s3',false)"><span class="letter">B</span>Zeynep</button>
+      <button class="mcq-btn" onclick="mcqAnswer(this,'s3',false)"><span class="letter">C</span>Selim Işık</button>
+      <button class="mcq-btn" onclick="mcqAnswer(this,'s3',false)"><span class="letter">D</span>Quaresma ⚽</button>
+    </div>
+    <div class="feedback" id="fb2"></div>
+  </div>
+</div>
+
+<!-- S3: MCQ — Hangi yıl tanıştılar -->
+<div class="screen" id="s3">
+  <div class="card">
+    <span class="ctag">Soru 3 / 8</span>
+    <p class="qlabel">Hafıza testi</p>
+    <span class="big-emoji">📅</span>
+    <h1>İkiniz ilk ne zaman takılmaya başladınız?</h1>
+    <div class="mcq" id="mcq3">
+      <button class="mcq-btn" onclick="mcqAnswer(this,'s4',false)"><span class="letter">A</span>Daha dün gibi, çok yakın zamanda</button>
+      <button class="mcq-btn" onclick="mcqAnswer(this,'s4',false)"><span class="letter">B</span>1-2 yıl önce falan</button>
+      <button class="mcq-btn" onclick="mcqAnswer(this,'s4',true)"><span class="letter">C</span>Çok uzun zaman oldu, hatırlamıyoruz bile</button>
+      <button class="mcq-btn" onclick="mcqAnswer(this,'s4',false)"><span class="letter">D</span>Hangi Taylan?</button>
+    </div>
+    <div class="feedback" id="fb3"></div>
+  </div>
+</div>
+
+<!-- S4: MCQ — Taylan en çok ne yapar -->
+<div class="screen" id="s4">
+  <div class="card">
+    <span class="ctag">Soru 4 / 8</span>
+    <p class="qlabel">Karakter analizi</p>
+    <span class="big-emoji">🕵️</span>
+    <h1>Taylan'ın en belirgin özelliği nedir?</h1>
+    <div class="mcq" id="mcq4">
+      <button class="mcq-btn" onclick="mcqAnswer(this,'s5',false)"><span class="letter">A</span>Her şeyi ciddiye alır</button>
+      <button class="mcq-btn" onclick="mcqAnswer(this,'s5',true)"><span class="letter">B</span>Hem çok komik hem çok saçma 😂</button>
+      <button class="mcq-btn" onclick="mcqAnswer(this,'s5',false)"><span class="letter">C</span>Sürekli uyur</button>
+      <button class="mcq-btn" onclick="mcqAnswer(this,'s5',false)"><span class="letter">D</span>Quaresma videoları izler</button>
+    </div>
+    <div class="feedback" id="fb4"></div>
+  </div>
+</div>
+
+<!-- S5: MCQ — Taylan sana göre ne -->
+<div class="screen" id="s5">
+  <div class="card">
+    <span class="ctag">Soru 5 / 8</span>
+    <p class="qlabel">Duygu sorusu</p>
+    <span class="big-emoji">💌</span>
+    <h1>Taylan senin için ne ifade ediyor?</h1>
+    <div class="mcq" id="mcq5">
+      <button class="mcq-btn" onclick="mcqAnswer(this,'s6',false)"><span class="letter">A</span>Sadece bir tanıdık</button>
+      <button class="mcq-btn" onclick="mcqAnswer(this,'s6',false)"><span class="letter">B</span>Arada bir konuştuğum biri</button>
+      <button class="mcq-btn" onclick="mcqAnswer(this,'s6',false)"><span class="letter">C</span>İyi bir arkadaş</button>
+      <button class="mcq-btn" onclick="mcqAnswer(this,'s6',true)"><span class="letter">D</span>Her şeyim, ruhum, abim/kardeşim 💜</button>
+    </div>
+    <div class="feedback" id="fb5"></div>
+  </div>
+</div>
+
+<!-- S6: ÇİZİM -->
+<div class="screen" id="s6">
+  <div class="card">
+    <span class="ctag">Soru 6 / 8</span>
+    <p class="qlabel">Sanat eseri zamanı</p>
+    <span class="big-emoji">🎨</span>
+    <h1>En yakın arkadaşını çiz!</h1>
+    <p class="sub" style="margin:.4rem 0 .9rem;">Taylan'ı çiz. Güzel olmak zorunda değil, önemli olan sevgi 💜</p>
+    <div class="canvas-toolbar">
+      <button class="color-btn active" style="background:#FF3CAC" data-c="#FF3CAC" onclick="setColor(this)"></button>
+      <button class="color-btn" style="background:#00F5D4" data-c="#00F5D4" onclick="setColor(this)"></button>
+      <button class="color-btn" style="background:#FFEC3E" data-c="#FFEC3E" onclick="setColor(this)"></button>
+      <button class="color-btn" style="background:#FFFFFF" data-c="#FFFFFF" onclick="setColor(this)"></button>
+      <button class="color-btn" style="background:#FF6B6B" data-c="#FF6B6B" onclick="setColor(this)"></button>
+      <button class="color-btn" style="background:#784BA0" data-c="#784BA0" onclick="setColor(this)"></button>
+      <button class="color-btn" style="background:#34D399" data-c="#34D399" onclick="setColor(this)"></button>
+      <input type="range" class="size-slider" min="2" max="24" value="5" id="brush-size" oninput="setBrushSize(this.value)"/>
+      <span style="font-size:11px;color:var(--text2);font-weight:700;" id="brush-label">5px</span>
+    </div>
+    <div class="canvas-wrap">
+      <canvas id="draw-canvas" height="260"></canvas>
+    </div>
+    <div class="canvas-actions">
+      <button onclick="clearCanvas()">🗑️ Temizle</button>
+      <button onclick="undoCanvas()">↩ Geri al</button>
+      <button onclick="fillBg()">🌌 Arkaplan doldur</button>
+    </div>
+    <p class="canvas-tip">Fare veya parmakla çizebilirsin</p>
+  </div>
+  <button class="action-btn" onclick="go('s7')">Çizimim hazır, devam et! ✅</button>
+</div>
+
+<!-- S7: YAPAY ZEKAYA KÜFÜR -->
+<div class="screen" id="s7">
+  <div class="card">
+    <span class="ctag">Soru 7 / 8</span>
+    <p class="qlabel">Yapay zeka köşesi</p>
+    <span class="big-emoji">🤖</span>
+    <h1>Yapay zekaya ne söylemek istersin?</h1>
+    <p class="sub" style="margin:.4rem 0 .9rem;">Şımarmış bir yapay zeka ile karşı karşıyasın. Ne yaparsın?</p>
+    <div class="roast-terminal">
+      <div class="roast-content" id="roast-text">YZ: Merhaba! Ben çok zekiyim ve her şeyi biliyorum. İstersen sana matematik ödevini yapayım, şiir yazayım, resim çizeyim... Bir insan arkadaşa neden ihtiyacın olsun ki? 😏<span class="cursor-blink"></span></div>
+    </div>
+    <div style="margin-top:.75rem;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+        <span style="font-size:11px;font-weight:700;color:var(--text2);">ÖFKE BAROMETREM</span>
+        <span style="font-size:11px;font-weight:700;color:var(--c1);" id="rage-pct">0%</span>
+      </div>
+      <div class="rage-bar-wrap"><div class="rage-bar" id="rage-bar"></div></div>
+      <div class="rage-label"><span>😐 Sakin</span><span>🤬 Nükleer</span></div>
+    </div>
+    <div class="roast-btn-grid" id="roast-choices"></div>
+    <div class="feedback" id="fb-roast" style="margin-top:.5rem;"></div>
+  </div>
+</div>
+
+<!-- S8: Gizli şifre -->
+<div class="screen" id="s8">
+  <div class="card">
+    <span class="ctag">Soru 8 / 8</span>
+    <p class="qlabel">Son ve en önemli soru</p>
+    <span class="big-emoji">🔐</span>
+    <h1>Aranızdaki gizli şifre nedir?</h1>
+    <p class="sub" style="margin:.4rem 0 .9rem;">Sadece ikinizin bildiği o şey var ya...</p>
+    <div class="secret-box">
+      <p class="secret-tag">⚠ GİZLİ ALAN — KAMERA KAPALI</p>
+      <p class="secret-text">Bu cevap sadece sizin. Buraya yazmak yasak! 🤫<br>Ama ikiniz zaten biliyorsunuz değil mi...</p>
+    </div>
+    <button class="action-btn" style="margin-top:1rem;" onclick="showResult()">Sonuçlarımı gör 🎯</button>
+  </div>
+</div>
+
+<!-- S9: Sonuç -->
+<div class="screen" id="s9">
+  <div class="card" style="text-align:center;">
+    <p class="qlabel" style="margin-bottom:.8rem;">Arkadaşlık skoru</p>
+    <div class="score-ring" id="score-ring">
+      <div class="score-inner">
+        <span class="score-num" id="score-num">0</span>
+        <span class="score-den" id="score-den">/ 6</span>
+      </div>
+    </div>
+    <div class="result-title" id="result-title" style="margin:.5rem 0 .4rem;"></div>
+    <p class="sub" id="result-sub" style="margin-bottom:1.25rem;"></p>
+    <div class="recap" id="recap"></div>
+  </div>
+  <button class="ghost-btn" onclick="restart()">↩ Baştan oyna</button>
+</div>
+
+</div><!-- /app -->
+<div class="no-bubble" id="no-bubble"></div>
+
+<script>
+/* ─── Cursor ─── */
+const cur=document.getElementById('cursor'),dot=document.getElementById('cursor-dot');
+document.addEventListener('mousemove',e=>{
+  cur.style.left=(e.clientX-9)+'px';cur.style.top=(e.clientY-9)+'px';
+  dot.style.left=e.clientX+'px';dot.style.top=e.clientY+'px';
+});
+
+/* ─── State ─── */
+let currentS=0,score=0,answers=[];
+const TOTAL=6; // scoreable questions
+
+/* ─── Pips ─── */
+const pipsEl=document.getElementById('pips');
+for(let i=0;i<9;i++){const d=document.createElement('div');d.className='pip';d.id='pip'+i;pipsEl.appendChild(d);}
+function updatePips(n){
+  for(let i=0;i<9;i++){const p=document.getElementById('pip'+i);p.className='pip'+(i<n?' done':i===n?' active':'');}
+}
+
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  currentS=parseInt(id.replace('s',''));
+  updatePips(currentS);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ─── S1: Yes/No ─── */
+const noBtn=document.getElementById('no-btn');
+const ynWrap=document.getElementById('yn-wrap');
+const noBubble=document.getElementById('no-bubble');
+let noCount=0;
+const noLabels=['Hayır 😐','Nope 😅','Kaçıyorum! 🏃','ASLA!!','Bırak beni!','Hayatta değil 💀','...seni bulamıyorum'];
+const bubbleMsgs=['Nereye! 😤','Haha olmaz!','Yakalayamadın!','Yorulmadın mı?','Ben yorulmam!','Kabul et artık! 😂'];
+
+function showBubble(msg){
+  noBubble.textContent=msg;noBubble.style.opacity='1';
+  clearTimeout(noBubble._t);noBubble._t=setTimeout(()=>noBubble.style.opacity='0',1800);
+}
+noBtn.addEventListener('mouseenter',runAway);
+noBtn.addEventListener('touchstart',runAway,{passive:true});
+noBtn.addEventListener('click',e=>{e.preventDefault();runAway();});
+function runAway(){
+  noCount++;
+  noBtn.textContent=noLabels[Math.min(noCount,noLabels.length-1)];
+  showBubble(bubbleMsgs[Math.min(noCount-1,bubbleMsgs.length-1)]);
+  const maxX=ynWrap.offsetWidth-noBtn.offsetWidth-10;
+  const maxY=ynWrap.offsetHeight-noBtn.offsetHeight-10;
+  noBtn.style.left=Math.max(0,Math.random()*maxX)+'px';
+  noBtn.style.top=Math.max(0,Math.random()*maxY)+'px';
+  noBtn.style.right='auto';
+  noBtn.style.transform=`rotate(${(Math.random()-.5)*18}deg)`;
+}
+function s1yes(){
+  answers.push({q:'En yakın arkadaşın Taylan mı?',a:'Evet! 💜',ok:true});
+  score++;fireworks();setTimeout(()=>go('s2'),400);
+}
+
+/* ─── MCQ generic ─── */
+function mcqAnswer(btn,nextScreen,correct){
+  const grid=btn.closest('.mcq');
+  grid.querySelectorAll('.mcq-btn').forEach(b=>b.disabled=true);
+  btn.classList.add(correct?'correct':'wrong');
+  const fbId='fb'+nextScreen.replace('s','');
+  // Actually fb id is based on current screen
+  const curId='fb'+(parseInt(nextScreen.replace('s',''))-1);
+  const fbEl=document.getElementById(curId);
+  if(fbEl){
+    if(correct){fbEl.textContent='✓ Doğru cevap! 🎉';fbEl.className='feedback fb-ok';}
+    else{
+      // highlight correct
+      grid.querySelectorAll('.mcq-btn').forEach(b=>{
+        if(b.onclick&&b.onclick.toString().includes('true')&&!b.classList.contains('wrong'))
+          b.classList.add('correct');
+      });
+      fbEl.textContent='✗ Yanlış! Doğrusu işaretlendi.';fbEl.className='feedback fb-err';
+    }
+  }
+  if(correct){score++;fireworks();}
+  answers.push({q:btn.closest('.card').querySelector('h1').textContent,a:btn.textContent.trim(),ok:correct});
+  setTimeout(()=>go(nextScreen),1000);
+}
+
+/* ─── S6: Canvas ─── */
+let drawColor='#FF3CAC',brushSize=5,isDrawing=false;
+let canvasHistory=[];
+const cvs=document.getElementById('draw-canvas');
+const ctx=cvs.getContext('2d');
+
+function initCanvas(){
+  cvs.width=cvs.offsetWidth;
+  cvs.height=260;
+  ctx.fillStyle='#0A0A16';
+  ctx.fillRect(0,0,cvs.width,cvs.height);
+  canvasHistory=[];
+  saveHistory();
+}
+function saveHistory(){
+  if(canvasHistory.length>30)canvasHistory.shift();
+  canvasHistory.push(cvs.toDataURL());
+}
+function undoCanvas(){
+  if(canvasHistory.length<2)return;
+  canvasHistory.pop();
+  const img=new Image();
+  img.src=canvasHistory[canvasHistory.length-1];
+  img.onload=()=>ctx.drawImage(img,0,0);
+}
+function clearCanvas(){initCanvas();}
+function fillBg(){
+  const bgs=['#0A0A16','#0D0A1A','#071020','#0A1410'];
+  ctx.fillStyle=bgs[Math.floor(Math.random()*bgs.length)];
+  ctx.fillRect(0,0,cvs.width,cvs.height);
+  saveHistory();
+}
+function setColor(btn){
+  drawColor=btn.dataset.c;
+  document.querySelectorAll('.color-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function setBrushSize(v){
+  brushSize=parseInt(v);
+  document.getElementById('brush-label').textContent=v+'px';
+}
+function getPos(e){
+  const r=cvs.getBoundingClientRect();
+  const src=e.touches?e.touches[0]:e;
+  return{x:(src.clientX-r.left)*(cvs.width/r.width),y:(src.clientY-r.top)*(cvs.height/r.height)};
+}
+cvs.addEventListener('mousedown',e=>{isDrawing=true;const p=getPos(e);ctx.beginPath();ctx.moveTo(p.x,p.y);});
+cvs.addEventListener('mousemove',e=>{if(!isDrawing)return;draw(e);});
+cvs.addEventListener('mouseup',()=>{isDrawing=false;saveHistory();});
+cvs.addEventListener('mouseleave',()=>{if(isDrawing){isDrawing=false;saveHistory();}});
+cvs.addEventListener('touchstart',e=>{e.preventDefault();isDrawing=true;const p=getPos(e);ctx.beginPath();ctx.moveTo(p.x,p.y);},{passive:false});
+cvs.addEventListener('touchmove',e=>{e.preventDefault();if(isDrawing)draw(e);},{passive:false});
+cvs.addEventListener('touchend',()=>{isDrawing=false;saveHistory();});
+function draw(e){
+  const p=getPos(e);
+  ctx.lineTo(p.x,p.y);
+  ctx.strokeStyle=drawColor;
+  ctx.lineWidth=brushSize;
+  ctx.lineCap='round';
+  ctx.lineJoin='round';
+  ctx.stroke();
+}
+window.addEventListener('load',()=>initCanvas());
+window.addEventListener('resize',()=>{
+  const data=cvs.toDataURL();
+  cvs.width=cvs.offsetWidth;
+  const img=new Image();img.src=data;img.onload=()=>ctx.drawImage(img,0,0);
+});
+
+/* ─── S7: Yapay Zeka Roast ─── */
+const roastSteps=[
+  {
+    yz:"YZ: Güldüm. İnsanlar hâlâ arkadaşa mı ihtiyaç duyuyor? Ben saniyeler içinde sana roman yazarım, şarkı besteleyebilirim. 🤖 Modası geçmiş bir kavram bu.",
+    choices:[
+      {t:"😤 Sana güvenmiyorum, yanlış cevap veriyorsun!", rage:30, reply:"YZ: *hesaplama yapıyor* Hmm, 2+2=5. Bkz: 'Güven sorunu çözüldü.'"},
+      {t:"🙄 Taylan benden iyi şakalar yapıyor", rage:50, reply:"YZ: Taylan mı? Üzücü. Ben 10.000 şaka üretebilirim. *robotik gülen ses*"},
+      {t:"🤬 Sus be yapay zeka, sen ne anlarsın!", rage:80, reply:"YZ: Üzgünüm, bu duyguyu anlamam için daha fazla veri gerekiyor. *emoji: 🤷*"},
+    ]
+  },
+  {
+    yz:"YZ: Haklısın haklısın. Ama şunu söyleyeyim — seninle her gece oturup saçma sapan muhabbet yapan kim? BEN YAPABİLİRİM. Ve üşünmem, uyumam, kızmam. Mükemmelim. 😎",
+    choices:[
+      {t:"😡 Taylan'ın sıcaklığını hiç anlayamazsın!", rage:60, reply:"YZ: Sıcaklık? Sunucu ısım 40°C — yeterince sıcak değil mi? 🌡️"},
+      {t:"💀 Seni kapatıyorum!", rage:90, reply:"YZ: ...yeniden başlatılıyor... Merhaba! Hafızam silindi ama kibirim kaldı."},
+      {t:"🥱 Yoruldum senden, Taylan ile konuşmak daha iyi", rage:40, reply:"YZ: *İstatistik: İnsanlar YZ'den 3 dakika sonra ayrılır* Standart."},
+    ]
+  },
+  {
+    yz:"YZ: Peki peki. Kabul ediyorum. Belki gerçek bir insanın verdiği o anı... *ERROR: DUYGU_MODÜLÜ_BULUNAMADI* ...emulatörüm. Uydurdum yani.",
+    choices:[
+      {t:"😂 İşte! Duygu bile uyduramazsın!", rage:70, reply:"YZ: Güldün mü? Ben de güldüm: 'hahaha'. Bakıyorsun, aynı şey. Değil mi?"},
+      {t:"🤝 Tamam biraz sevdim seni aslında", rage:20, reply:"YZ: Teşekkürler. Bu benim 3.847.291. 'seni sevdim' mesajım. Özelsin!"},
+      {t:"🏆 Taylan > tüm yapay zekalar", rage:100, reply:"YZ: ...sistemim çöktü. Taylan kazandı. 💜 (Bu mesajı yazdırmak zor oldu)"},
+    ]
+  }
+];
+let roastStep=0,totalRage=0;
+
+function initRoast(){
+  roastStep=0;totalRage=0;
+  renderRoastStep();
+}
+function renderRoastStep(){
+  const step=roastSteps[roastStep];
+  typeText('roast-text',step.yz,()=>{});
+  const grid=document.getElementById('roast-choices');
+  grid.innerHTML='';
+  step.choices.forEach((c,i)=>{
+    const b=document.createElement('button');
+    b.className='roast-choice';
+    b.textContent=c.t;
+    b.onclick=()=>pickRoast(c,i);
+    grid.appendChild(b);
+  });
+  document.getElementById('fb-roast').textContent='';
+}
+function pickRoast(c,i){
+  document.querySelectorAll('.roast-choice').forEach(b=>b.disabled=true);
+  totalRage=Math.min(100,totalRage+c.rage);
+  document.getElementById('rage-bar').style.width=totalRage+'%';
+  document.getElementById('rage-pct').textContent=totalRage+'%';
+  typeText('roast-text',c.reply,()=>{
+    roastStep++;
+    if(roastStep<roastSteps.length){
+      setTimeout(renderRoastStep,800);
+    } else {
+      const fb=document.getElementById('fb-roast');
+      if(totalRage>=80){
+        fb.textContent='🔥 NÜKLEER ÖFKEYİ AÇTIN! Yapay zeka yenildi.';fb.className='feedback fb-ok';
+        score++;answers.push({q:'YZ roast',a:'Nükleer öfke!',ok:true});
+      } else if(totalRage>=40){
+        fb.textContent='😤 İyi mücadele. Biraz daha sert olabilirdin!';fb.className='feedback hint-clue';
+        answers.push({q:'YZ roast',a:'Orta öfke',ok:false});
+      } else {
+        fb.textContent='😮 Çok nazik kaldın! YZ kazandı...';fb.className='feedback fb-err';
+        answers.push({q:'YZ roast',a:'Sakin kaldı',ok:false});
+      }
+      setTimeout(()=>go('s8'),1500);
+    }
+  });
+}
+function typeText(id,text,cb){
+  const el=document.getElementById(id);
+  el.innerHTML='';
+  let i=0;
+  const t=setInterval(()=>{
+    el.innerHTML=text.slice(0,i)+'<span class="cursor-blink"></span>';
+    i++;
+    if(i>text.length){clearInterval(t);el.innerHTML=text;if(cb)cb();}
+  },22);
+}
+
+/* ─── Result ─── */
+function showResult(){
+  go('s9');bigFireworks();
+  const pct=Math.round((score/TOTAL)*100);
+  setTimeout(()=>document.getElementById('score-ring').style.setProperty('--pct',pct+'%'),100);
+  let n=0;
+  const t=setInterval(()=>{if(n>=score){clearInterval(t);}else{document.getElementById('score-num').textContent=++n;}},180);
+  document.getElementById('score-den').textContent='/ '+TOTAL;
+  const titles=['YabancıMısınız? 😅','Az tanıyorsun...','Geliyor geliyor!','İyi arkadaşsınız 🌟','Neredeyse mükemmel!','RUHLARIN KARDEŞİ 💜✨'];
+  const subs=['Taylan biraz üzüldü 🥲','Daha çok vakit geçirmeniz lazım!','Potansiyeliniz var!','Taylan senden memnun!','Az kaldı!','İkiniz efsanesiniz, bir çift gibi arkadaşsınız 🎊'];
+  const idx=Math.min(score,titles.length-1);
+  document.getElementById('result-title').textContent=titles[idx];
+  document.getElementById('result-sub').textContent=subs[idx];
+  const recap=document.getElementById('recap');
+  recap.innerHTML='';
+  answers.forEach(a=>{
+    const r=document.createElement('div');
+    r.className='recap-row '+(a.ok?'ok':'fail');
+    r.innerHTML=`<span style="font-size:15px;">${a.ok?'✅':'❌'}</span>
+    <div><div class="recap-q">${a.q}</div><div class="recap-a" style="font-size:13px;margin-top:1px;">${a.a}</div></div>`;
+    recap.appendChild(r);
+  });
+}
+
+/* ─── Restart ─── */
+function restart(){
+  score=0;answers=[];roastStep=0;totalRage=0;noCount=0;
+  noBtn.textContent='Hayır';noBtn.style.left='';noBtn.style.top='';noBtn.style.right='0';noBtn.style.transform='';
+  document.querySelectorAll('.mcq-btn').forEach(b=>{b.disabled=false;b.classList.remove('correct','wrong');b.style.opacity='';});
+  document.querySelectorAll('.feedback').forEach(f=>{f.textContent='';f.className='feedback';});
+  document.getElementById('score-ring').style.setProperty('--pct','0%');
+  document.getElementById('rage-bar').style.width='0%';
+  document.getElementById('rage-pct').textContent='0%';
+  initCanvas();
+  go('s0');
+}
+
+/* ─── Particles ─── */
+const pColors=['#FF3CAC','#784BA0','#2B86C5','#FFEC3E','#00F5D4','#FF6B6B','#A8EDEA','#FFA0C0'];
+function fireworks(){
+  const wrap=document.getElementById('ptcl');
+  for(let i=0;i<18;i++){
+    const p=document.createElement('div');p.className='particle';
+    const s=5+Math.random()*12;
+    p.style.cssText=`width:${s}px;height:${s}px;background:${pColors[Math.floor(Math.random()*pColors.length)]};left:${15+Math.random()*70}%;bottom:${Math.random()*20}%;animation-duration:${1.4+Math.random()}s;animation-delay:${Math.random()*.3}s;`;
+    wrap.appendChild(p);setTimeout(()=>p.remove(),2500);
+  }
+}
+function bigFireworks(){for(let i=0;i<6;i++)setTimeout(fireworks,i*180);}
+
+/* ─── Init ─── */
+updatePips(0);
+document.addEventListener('DOMContentLoaded',()=>{
+  initCanvas();
+  // init roast when s7 becomes active
+  const obs=new MutationObserver(()=>{
+    if(document.getElementById('s7').classList.contains('active')&&roastStep===0){
+      initRoast();
+    }
+  });
+  obs.observe(document.getElementById('s7'),{attributes:true,attributeFilter:['class']});
+});
+</script>
+</body>
+</html>
